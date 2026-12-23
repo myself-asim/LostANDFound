@@ -1,0 +1,65 @@
+erDiagram
+    USERS ||--o{ REPORTS : "creates"
+    CATEGORIES ||--o{ REPORTS : "classifies"
+    LOCATIONS ||--o{ REPORTS : "occurs_at"
+    USERS ||--o{ CLAIMS : "submits"
+    REPORTS ||--o{ CLAIMS : "receives"
+    REPORTS ||--o{ REPORT_PHOTOS : "has"
+    REPORTS ||--o{ STATUS_HISTORY : "logs"
+
+    USERS {
+        int User_ID PK "IDENTITY"
+        nvarchar Name "NOT NULL"
+        nvarchar Email "UNIQUE, NOT NULL"
+        nvarchar Password_Hash "NOT NULL"
+        nvarchar Phone "NULL"
+        nvarchar Role "CHECK(User/Admin)"
+        datetime2 Created_At "DEFAULT SYSDATETIME()"
+    }
+
+    CATEGORIES {
+        int Category_ID PK "IDENTITY"
+        nvarchar Category_Name "UNIQUE, NOT NULL"
+        nvarchar Description "NULL"
+    }
+
+    LOCATIONS {
+        int Location_ID PK "IDENTITY"
+        nvarchar Location_Name "NOT NULL"
+        nvarchar Description "NULL"
+    }
+
+    REPORTS {
+        int Report_ID PK "IDENTITY"
+        int User_ID FK "NOT NULL -> USERS"
+        int Category_ID FK "NOT NULL -> CATEGORIES"
+        int Location_ID FK "NOT NULL -> LOCATIONS"
+        nvarchar Item_Name "NOT NULL"
+        nvarchar Description "NOT NULL"
+        nvarchar Report_Type "CHECK(Lost/Found)"
+        datetime2 Report_Date "DEFAULT SYSDATETIME()"
+        nvarchar Status "CHECK(Open/Claimed/Resolved/Closed)"
+    }
+
+    CLAIMS {
+        int Claim_ID PK "IDENTITY"
+        int Report_ID FK "NOT NULL -> REPORTS"
+        int User_ID FK "NOT NULL -> USERS"
+        datetime2 Claim_Date "DEFAULT SYSDATETIME()"
+        nvarchar Claim_Description "NOT NULL"
+        nvarchar Claim_Status "CHECK(Pending/Approved/Rejected)"
+    }
+
+    REPORT_PHOTOS {
+        int Photo_ID PK "IDENTITY"
+        int Report_ID FK "NOT NULL -> REPORTS"
+        nvarchar Photo_Path "NOT NULL"
+    }
+
+    STATUS_HISTORY {
+        int History_ID PK "IDENTITY"
+        int Report_ID FK "NOT NULL -> REPORTS"
+        nvarchar Old_Status "NULLABLE"
+        nvarchar New_Status "NOT NULL"
+        datetime2 Changed_At "DEFAULT SYSDATETIME()"
+    }
